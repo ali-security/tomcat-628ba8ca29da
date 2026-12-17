@@ -2875,6 +2875,20 @@ public class Request implements org.apache.catalina.servlet4preview.http.HttpSer
             upload.setFileItemFactory(factory);
             upload.setFileSizeMax(mce.getMaxFileSize());
             upload.setSizeMax(mce.getMaxRequestSize());
+            /*
+             * The limit on the number of parts is maxParameterCount less the
+             * number of parameters already processed. Parameters keeps
+             * counting parameters after the limit has been reached so the
+             * result is never allowed to drop below zero, as a negative value
+             * would disable the limit.
+             *
+             * Note: maxParameterCount may be set to -1 (unlimited).
+             */
+            int partLimit = getConnector().getMaxParameterCount();
+            if (partLimit > -1) {
+                partLimit = Math.max(0, partLimit - parameters.size());
+            }
+            upload.setFileCountMax(partLimit);
 
             parts = new ArrayList<>();
             List<FileItem> items = null;
